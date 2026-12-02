@@ -162,7 +162,7 @@ export const installMockedClock: BeforeEach = (context) => {
     clock.setSystemTime(now ?? 0);
   } else {
     // `ignoreMissingTimers` keeps stories alive in environments that lack one
-    // of the requested APIs (e.g. no native `Temporal` in Safari yet) —
+    // of the requested APIs (e.g. no native `Temporal` before Safari 27.3 or Node.js 26) —
     // fake-timers throws on absent globals otherwise.
     // `shouldClearNativeTimers` lets the faked `clearTimeout` cancel native
     // timers too: the ones Storybook armed before this clock existed (e.g. the

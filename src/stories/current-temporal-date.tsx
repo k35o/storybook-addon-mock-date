@@ -1,4 +1,3 @@
-import React from 'react';
 import type { FC } from 'react';
 
 // TypeScript ships no Temporal lib types yet, so reach the global
