@@ -12,6 +12,13 @@ minimumReleaseAgeExclude:
   - '@storybook/react@11.0.0'
   - '@storybook/react-vite@11.0.0'
 
+# vite-plus 1.8.0 pins this tsrs. Its provenance comes from oxc-project/tsrs,
+# but tsrs's first version was a staged publish approved with 2FA, so
+# `trustPolicy: no-downgrade` rejects every later CI publish that has no
+# approver.
+trustPolicyExclude:
+  - tsrs@7.1.0-beta.tsrs4
+
 blockExoticSubdeps: true
 verifyDepsBeforeRun: install
 savePrefix: ''

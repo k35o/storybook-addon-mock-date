@@ -289,10 +289,9 @@ By default the APIs that read the current time are replaced; scheduling APIs are
 - **`'Date'`** (default) — the `Date` constructor and its static methods (`Date.now`, `Date.parse`, etc.).
 - **`'Temporal'`** (default) — replaces the `Temporal.Now` namespace (`instant()`, `zonedDateTimeISO()`, `plainDateISO()`, …), in browsers that ship [native `Temporal`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal#browser_compatibility) (Chrome/Edge 144+, Firefox 139+, Safari 27.3+, Node.js 26+). Where `Temporal` doesn't exist yet the entry is skipped harmlessly. Imported polyfills (`temporal-polyfill`, `@js-temporal/polyfill`) bypass the global and are not replaced, but they derive the current time from `Date.now()` internally, so the `Date` fake pins them at millisecond precision.
 - **`'Intl'`** (default) — routes zero-argument `Intl.DateTimeFormat` `format()` / `formatToParts()` calls, which read the system clock directly rather than going through `Date.now`, through the mocked clock. To do that, `@sinonjs/fake-timers` swaps `Intl.DateTimeFormat` for a wrapper while a story is mocked. Code that works with the formatter itself can notice it — leave `'Intl'` out of `fake` in a story that runs into one of these:
-  - A falsy date argument counts as absent, so `format(0)` formats the mocked instant instead of the epoch.
   - Formatters are not `instanceof Intl.DateTimeFormat`, and a subclass of it loses its own methods.
   - The wrapper copies `Intl` when the addon loads, so an `Intl` polyfill applied later is not visible while a story is mocked. Import polyfills above `storybook-addon-mock-date` in `.storybook/preview.ts`.
-- **Scheduling APIs** (`'setTimeout'`, `'setInterval'`, `'requestAnimationFrame'`, `'performance'`, and the rest) — opt-in; freezes timers so timer-driven UI can be advanced deterministically from `play`.
+- **Scheduling APIs** (`'setTimeout'`, `'setInterval'`, `'requestAnimationFrame'`, `'performance'`, `'scheduler'` for `scheduler.postTask`, and the rest) — opt-in; freezes timers so timer-driven UI can be advanced deterministically from `play`.
 
 ## What stays real
 
