@@ -3,6 +3,14 @@ minimumReleaseAgeExclude:
   - '@k8o/*'
   # Renovate security update: vitest@4.1.11
   - vitest@4.1.11
+  # Storybook 11.0.0, out on 2026-12-01: 4.0.0 is tested against it before
+  # the 7-day window ends on 2026-12-08
+  - storybook@11.0.0
+  - '@storybook/addon-docs@11.0.0'
+  - '@storybook/addon-vitest@11.0.0'
+  - '@storybook/builder-vite@11.0.0'
+  - '@storybook/react@11.0.0'
+  - '@storybook/react-vite@11.0.0'
 
 blockExoticSubdeps: true
 verifyDepsBeforeRun: install
@@ -13,9 +21,9 @@ allowBuilds:
 
 # Moved from package.json "overrides" (storybook: $storybook): pnpm 11 does not
 # read overrides from package.json, and the "$" reference syntax is deprecated,
-# so the "next" tag is written out to match the storybook devDependency.
+# so the version is written out to match the storybook devDependency.
 overrides:
-  storybook: next
+  storybook: 11.0.0
 
 versioning:
   changelog:
