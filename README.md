@@ -191,7 +191,7 @@ The addon registers a clock icon in the Storybook toolbar. Clicking it opens a p
 
 ![Toolbar icon and popover](https://raw.githubusercontent.com/k35o/storybook-addon-mock-date/main/.github/screenshots/02-toolbar-open.png)
 
-Picking a date stores it in `globals.mockingDate` and applies the mock immediately to every story you visit, regardless of what `parameters.mockingDate` is set to. Press **Clear override** (or clear the input) to drop the override and fall back to the parameter-based mocking. To see a story on the real clock, opt it out with `mockingDate: { disable: true }` instead — the toolbar only ever swaps the date.
+Picking a date stores it in `globals.mockingDate` and applies the mock immediately to every story you visit, regardless of what `parameters.mockingDate` is set to. The date is kept in the URL (`globals=mockingDate:<epoch ms>`), so it survives a reload and travels with a shared link. Press **Clear override** (or clear the input) to drop the override and fall back to the parameter-based mocking. To see a story on the real clock, opt it out with `mockingDate: { disable: true }` instead — the toolbar only ever swaps the date.
 
 The full precedence with the toolbar in play is **toolbar (globals) > story > meta > preview**, except that a disabled story stays on the real clock. So a story with its own `parameters.mockingDate` only shows that date until the toolbar override is engaged.
 

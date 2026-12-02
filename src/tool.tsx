@@ -4,19 +4,7 @@ import { PopoverProvider, ToggleButton } from 'storybook/internal/components';
 import { useGlobals } from 'storybook/manager-api';
 
 import { GLOBAL_KEY } from './constants';
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-const formatForInput = (value: string | number | undefined): string => {
-  if (value === undefined || value === '') {
-    return '';
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-};
+import { formatForInput, parseInputValue } from './datetime-local';
 
 const Picker = memo(function MockingDatePicker({
   value,
@@ -72,11 +60,11 @@ export const Tool = memo(function MockingDateTool() {
         updateGlobals({ [GLOBAL_KEY]: undefined });
         return;
       }
-      const parsed = new Date(next);
-      if (Number.isNaN(parsed.getTime())) {
+      const mockingDate = parseInputValue(next);
+      if (mockingDate === undefined) {
         return;
       }
-      updateGlobals({ [GLOBAL_KEY]: parsed.toISOString() });
+      updateGlobals({ [GLOBAL_KEY]: mockingDate });
     },
     [updateGlobals],
   );
