@@ -1,5 +1,5 @@
 import { TimeIcon } from '@storybook/icons';
-import React, { memo, useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import { PopoverProvider, ToggleButton } from 'storybook/internal/components';
 import { useGlobals } from 'storybook/manager-api';
 

@@ -66,6 +66,7 @@ export default defineConfig({
     platform: 'browser',
     external: [
       'react',
+      'react/jsx-runtime',
       'react-dom',
       '@storybook/icons',
       '@sinonjs/fake-timers',

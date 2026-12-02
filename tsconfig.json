@@ -5,7 +5,7 @@
     "experimentalDecorators": true,
     "incremental": false,
     "isolatedModules": true,
-    "jsx": "react",
+    "jsx": "react-jsx",
     "moduleResolution": "bundler",
     "lib": ["esnext", "dom", "dom.iterable"],
     "module": "preserve",
