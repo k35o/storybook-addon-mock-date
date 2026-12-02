@@ -52,7 +52,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@sinonjs/fake-timers": "15.4.0"
+    "@sinonjs/fake-timers": "15.5.0"
   },
   "devDependencies": {
     "@k8o/oxc-config": "1.1.0",
