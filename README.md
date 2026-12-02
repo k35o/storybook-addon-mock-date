@@ -53,7 +53,7 @@ export default defineMain({
 });
 ```
 
-Don't skip the `preview.ts` entry. Once `preview.ts` calls `definePreview` ([CSF Next](https://storybook.js.org/docs/api/csf/csf-next), Storybook 11's default), Storybook ignores the preview annotations that addons register through `main.ts`, so without it the mock is never installed and every story silently sees the real clock. Registering through `definePreview` also types the `mockingDate` parameter and global in `preview.meta()` and `meta.story()`.
+Don't skip the `preview.ts` entry. Once `preview.ts` calls `definePreview` ([CSF 4](https://storybook.js.org/docs/writing-stories/csf), Storybook 11's default), Storybook ignores the preview annotations that addons register through `main.ts`, so without it the mock is never installed and every story silently sees the real clock. Registering through `definePreview` also types the `mockingDate` parameter and global in `preview.meta()` and `meta.story()`.
 
 `npx storybook add storybook-addon-mock-date` also works. It adds the `main.ts` entry and puts `import * as storybookAddonMockDate from 'storybook-addon-mock-date/preview'` into `definePreview`'s `addons`, which installs the mock but leaves `mockingDate` untyped — replace it with `mockDate()` to get the types.
 
@@ -250,7 +250,7 @@ export const Toast: Story = {
 By default the APIs that read the current time are replaced; scheduling APIs are opt-in through the `fake` option (see [Faking timers](#faking-timers)):
 
 - **`'Date'`** (default) — the `Date` constructor and its static methods (`Date.now`, `Date.parse`, etc.).
-- **`'Temporal'`** (default) — replaces the `Temporal.Now` namespace (`instant()`, `zonedDateTimeISO()`, `plainDateISO()`, …), in browsers that ship [native `Temporal`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal#browser_compatibility) (Chrome/Edge 144+, Firefox 139+, Node.js 26+). Where `Temporal` doesn't exist yet the entry is skipped harmlessly. Imported polyfills (`temporal-polyfill`, `@js-temporal/polyfill`) bypass the global and are not replaced, but they derive the current time from `Date.now()` internally, so the `Date` fake pins them at millisecond precision.
+- **`'Temporal'`** (default) — replaces the `Temporal.Now` namespace (`instant()`, `zonedDateTimeISO()`, `plainDateISO()`, …), in browsers that ship [native `Temporal`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal#browser_compatibility) (Chrome/Edge 144+, Firefox 139+, Safari 27.3+, Node.js 26+). Where `Temporal` doesn't exist yet the entry is skipped harmlessly. Imported polyfills (`temporal-polyfill`, `@js-temporal/polyfill`) bypass the global and are not replaced, but they derive the current time from `Date.now()` internally, so the `Date` fake pins them at millisecond precision.
 - **`'Intl'`** (default) — routes zero-argument `Intl.DateTimeFormat` `format()` / `formatToParts()` calls, which read the system clock directly rather than going through `Date.now`, through the mocked clock. To do that, `@sinonjs/fake-timers` swaps `Intl.DateTimeFormat` for a wrapper while a story is mocked. Code that works with the formatter itself can notice it — leave `'Intl'` out of `fake` in a story that runs into one of these:
   - A falsy date argument counts as absent, so `format(0)` formats the mocked instant instead of the epoch.
   - Formatters are not `instanceof Intl.DateTimeFormat`, and a subclass of it loses its own methods.
@@ -298,7 +298,7 @@ Each iframe gets its own globals, so the mocks no longer leak between stories. T
 
 4.0 targets Storybook 11 and Node.js 22.12; stay on 3.x for Storybook 10. Stories that pass a bare date keep working; check the rest of your setup against this list.
 
-- **Register the addon in `preview.ts`.** With `definePreview` (CSF Next, Storybook 11's default) the `main.ts` entry no longer installs the mock — add `mockDate()` to `definePreview`'s `addons` and keep `main.ts` for the toolbar. See [Installation](#installation).
+- **Register the addon in `preview.ts`.** With `definePreview` (CSF 4, Storybook 11's default) the `main.ts` entry no longer installs the mock — add `mockDate()` to `definePreview`'s `addons` and keep `main.ts` for the toolbar. See [Installation](#installation).
 - **`Temporal.Now` and zero-argument `Intl.DateTimeFormat#format` are faked by default.** Components that render the current time through them now show the mocked instant, so their snapshots change. `fake: ['Date']` restores the 3.x behaviour for a story; see [What gets mocked](#what-gets-mocked) for what the `Intl` wrapper changes.
 - **The object form is typed.** `now` is required unless `fake` lists scheduling APIs only; `{ fake: ['Date'] }` without a date is a type error because it mocks nothing.
 - **A zero-delay `setTimeout` runs on the real timer** even when `setTimeout` is faked, so `userEvent` and `findBy*` no longer hang in `play`. Work deferred with `setTimeout(fn, 0)` is no longer frozen.
