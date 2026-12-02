@@ -197,6 +197,43 @@ The full precedence with the toolbar in play is **toolbar (globals) > story > me
 
 This is intended for ad-hoc exploration — checking how a "happy birthday" banner looks on the actual day, walking through the same story across a year, etc. — without editing source files. Permanent mocking should still go through `parameters.mockingDate` so the value lives in version control.
 
+#### Running every story at one date in Vitest
+
+`@storybook/addon-vitest` can pin the same global for a whole run: `storybookTest()` takes `initialGlobals`. A Vitest project with its own date renders every story at that instant, which smoke-tests the whole library on an edge date such as a leap day or New Year's Eve:
+
+```ts
+// vitest.config.ts
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+import type { MockingDateTypes } from 'storybook-addon-mock-date';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    projects: [
+      // ...your regular Storybook project
+      {
+        extends: true,
+        plugins: [
+          storybookTest({
+            initialGlobals: {
+              mockingDate: '2024-02-29T12:00:00Z',
+            } satisfies MockingDateTypes['globals'],
+          }),
+        ],
+        test: {
+          name: 'storybook-leap-day',
+          browser: {
+            // same browser settings as your regular Storybook project
+          },
+        },
+      },
+    ],
+  },
+});
+```
+
+Like the toolbar, this global takes precedence over every `parameters.mockingDate`, so a `play` function that asserts a story's own date fails in that project; disabled stories stay on the real clock.
+
 #### Disabling the toolbar (mock only)
 
 The toolbar comes from the `main.ts` entry and the mock from the `preview.ts` one. If you want the date mocking without the clock icon, keep `mockDate()` in `.storybook/preview.ts` and leave the addon out of `.storybook/main.ts`:
