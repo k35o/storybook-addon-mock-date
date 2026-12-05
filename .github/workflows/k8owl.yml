@@ -1,0 +1,25 @@
+name: k8owl
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review_comment:
+    types: [created]
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created]
+
+permissions: {}
+
+jobs:
+  k8owl:
+    # Cheap pre-filter so ordinary PR comments don't spin up a runner just to be skipped by the gate.
+    if: ${{ github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/k8owl') }}
+    uses: k35o/k8owl/.github/workflows/review.yml@c00c40f6a263b3d8c70b4527293d07cf1c07dd76 # main
+    permissions:
+      contents: read
+    with:
+      instructions: default,react,typescript
+    secrets:
+      K35O_BOT_CLIENT_ID: ${{ secrets.K35O_BOT_CLIENT_ID }}
+      K35O_BOT_PRIVATE_KEY: ${{ secrets.K35O_BOT_PRIVATE_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
