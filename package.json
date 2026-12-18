@@ -46,6 +46,7 @@
     "typecheck": "tsc --noEmit",
     "check": "vp check",
     "check:write": "vp check --fix",
+    "check:fast": "pnpm build && pnpm check && pnpm typecheck && pnpm test --project=unit",
     "test": "vitest run",
     "start": "run-p build:watch 'storybook --quiet'",
     "storybook": "storybook dev -p 6006",
