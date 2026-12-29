@@ -30,7 +30,7 @@ allowBuilds:
 # read overrides from package.json, and the "$" reference syntax is deprecated,
 # so the version is written out to match the storybook devDependency.
 overrides:
-  storybook: 11.0.7
+  storybook: 11.1.0
 
 versioning:
   changelog:
