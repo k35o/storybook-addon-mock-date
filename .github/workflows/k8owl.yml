@@ -14,7 +14,7 @@ jobs:
   k8owl:
     # Cheap pre-filter so ordinary PR comments don't spin up a runner just to be skipped by the gate.
     if: ${{ github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/k8owl') }}
-    uses: k35o/k8owl/.github/workflows/review.yml@b4943689b5a3ea838d17a9a4e6df665a9eae9354 # main
+    uses: k35o/k8owl/.github/workflows/review.yml@ec8308223f4641658f09ed64e90786ff1e1b2f5d # main
     permissions:
       contents: read
     with:
