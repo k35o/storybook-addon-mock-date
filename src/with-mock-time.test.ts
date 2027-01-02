@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { normalizeMockingDate } from './with-mock-time';
+import {
+  getMockedClock,
+  installMockedClock,
+  normalizeMockingDate,
+  uninstallAfterAll,
+} from './with-mock-time';
 
 const DEFAULT_FAKE = ['Date', 'Temporal', 'Intl'];
 
@@ -78,5 +83,48 @@ describe('normalizeMockingDate', () => {
     expect(normalizeMockingDate({ now: 0, disable: false }, undefined)).toEqual(
       { disabled: false, now: 0, fake: DEFAULT_FAKE },
     );
+  });
+});
+
+describe('uninstallAfterAll', () => {
+  const frozen = new Date('2024-01-01T00:00:00Z').getTime();
+
+  let tearDownStory: Awaited<ReturnType<typeof installMockedClock>>;
+  const showStory = async () => {
+    tearDownStory = await installMockedClock({
+      parameters: { mockingDate: frozen },
+      globals: {},
+    } as never);
+    expect(Date.now()).toBe(frozen);
+  };
+
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    await tearDownStory?.();
+  });
+
+  it('leaves the clock alone until its cleanup runs', async () => {
+    await showStory();
+    await uninstallAfterAll();
+
+    expect(Date.now()).toBe(frozen);
+  });
+
+  it('restores the real clock when a test file ends', async () => {
+    await showStory();
+    const cleanup = await uninstallAfterAll();
+    await cleanup?.();
+
+    expect(Date.now()).toBeGreaterThan(frozen);
+    expect(getMockedClock()).toBeUndefined();
+  });
+
+  it('keeps the clock of the story on screen in the Storybook UI', async () => {
+    vi.stubGlobal('__STORYBOOK_PREVIEW__', {});
+    await showStory();
+    const cleanup = await uninstallAfterAll();
+    await cleanup?.();
+
+    expect(Date.now()).toBe(frozen);
   });
 });

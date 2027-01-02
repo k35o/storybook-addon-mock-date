@@ -99,7 +99,7 @@ export default definePreview({
 
 Storybook merges parameters with the most specific value winning, so the precedence is **story > meta > preview**. Object forms (below) merge key by key across levels, so a story's `{ fake: [...] }` keeps a preview-level `{ now }`; a bare date at the preview level is replaced whole by a story's object form.
 
-The mock lives as long as the story. It is installed before the story's own `beforeEach` hooks run — so they already see the mocked time — and removed when Storybook tears the story down, so a mocked story never leaks its clock into the next one. A story whose merged `mockingDate` is `undefined` runs on the real clock.
+The mock lives as long as the story. It is installed before the story's own `beforeEach` hooks run — so they already see the mocked time — and removed when Storybook tears the story down, so a mocked story never leaks its clock into the next one. Under `@storybook/addon-vitest` the last story of a test file has no next story to tear it down, so the mock is removed when the file ends. A story whose merged `mockingDate` is `undefined` runs on the real clock.
 
 ### The object form
 
