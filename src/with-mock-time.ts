@@ -1,5 +1,5 @@
 import FakeTimers from '@sinonjs/fake-timers';
-import type { BeforeEach } from 'storybook/internal/types';
+import type { BeforeAll, BeforeEach } from 'storybook/internal/types';
 
 import { GLOBAL_KEY, PARAM_KEY } from './constants';
 import type {
@@ -132,7 +132,9 @@ const needsClock = (
  * returns the cleanup that removes it. Storybook runs project hooks before
  * component- and story-level ones, so the story's own `beforeEach` already
  * sees the mocked time, and runs the cleanup when it tears the story down, so
- * nothing leaks into the next story.
+ * nothing leaks into the next story. Under `@storybook/addon-vitest` that
+ * teardown only happens when the next story starts; `uninstallAfterAll` covers
+ * the last story of a test file.
  */
 export const installMockedClock: BeforeEach = (context) => {
   const normalized = normalizeMockingDate(
@@ -181,6 +183,24 @@ export const installMockedClock: BeforeEach = (context) => {
   }
 
   return uninstallMockedClock;
+};
+
+/**
+ * Project-level `beforeAll`: only returns the cleanup that removes the clock.
+ * `@storybook/addon-vitest` runs it at the end of every test file. Without it
+ * the clock of a file's last story stays installed, and with `isolate: false`
+ * it leaks into the next file, where Vitest re-imports the setup files under a
+ * URL made from `Date.now()`: a frozen `Date` repeats the URL, so the browser
+ * skips the setup files and their hooks are never registered.
+ *
+ * The Storybook UI runs the cleanup when the preview config is applied again,
+ * and does not always render the story on screen again afterwards. The clock
+ * stays there: the story's own teardown removes it.
+ */
+export const uninstallAfterAll: BeforeAll = () => () => {
+  if (!('__STORYBOOK_PREVIEW__' in globalThis)) {
+    uninstallMockedClock();
+  }
 };
 
 const requireClock = (method: string): FakeTimers.Clock => {

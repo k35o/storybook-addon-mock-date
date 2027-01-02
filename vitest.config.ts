@@ -20,6 +20,15 @@ export default defineConfig({
         },
       },
       {
+        // Starts a Vitest of its own on the stories in `test/file-boundary`.
+        // Separate from `unit`, which runs without a browser.
+        test: {
+          name: { label: 'file-boundary', color: 'yellow' },
+          include: ['test/file-boundary/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
         extends: true,
         plugins: [
           storybookTest({
